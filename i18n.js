@@ -17,7 +17,7 @@ var D={
 "دوّر باسم الحلقة أو كلمة أو موضوع":"Search by episode name, word or topic","الأحدث":"Newest","المواضيع":"Topics",
 "مفيش حلقة بالكلمة دي.":"No episode with that word.",
 "شغّل / وقّف":"Play / Pause","شارك":"Share","اتنسخ":"Copied","تحميل":"Download","الصوت":"Volume",
-"نص الحلقة":"Transcript","اقرا النص":"Read the text","تسمعها كمان على:":"Also listen on:",
+"نص الحلقة":"Transcript","اقرا النص":"Read the text","تسمعها كمان على:":"Also listen on:","الحلقة كفيديو على يوتيوب:":"The episode as video on YouTube:","شوفها ←":"Watch it →",
 "الحلقة اللي قبلها":"Previous episode","الحلقة اللي بعدها":"Next episode","حلقات قريبة":"More episodes",
 "← الحلقات":"← Episodes","اقفل المشغل":"Close player",
 "أسئلة":"Questions","اقتباسات":"Quotes","خواطر":"Thoughts","فويس نوتس":"Voice notes","قريبًا.":"Soon.",
@@ -59,3 +59,4 @@ function run(){
 d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lsw");if(!b)return;var x=e.target.closest("b");var nl=x?x.getAttribute("data-l"):(L=="ar"?"en":"ar");try{localStorage.setItem("lang",nl)}catch(_){}var u=location.href.replace(/([?&])lang=(ar|en)&?/,"$1").replace(/[?&]$/,"");location.href=u});
 if(d.readyState=="loading")d.addEventListener("DOMContentLoaded",run);else run();
 })();
+

@@ -30,14 +30,19 @@ NEWEST=LATEST[0]
 def pb(ep,pre,cls="rp",label="شغّل",text=""):
     n=ep["n"]
     return f'<button class="{cls}" data-play="{n}" data-src="{pre}audio/{n}.mp3" data-title="{e(ep["title"])}" data-url="{pre}ep/{n}.html" aria-label="{label} {e(ep["title"])}">{text}</button>'
-def head(title,pre,cls="",desc="ف الكلامِ كلام، بودكاست تقديم ملك فرج."):
+BASE="https://malakfarag-eg.github.io/felklam-klam/"
+HEH_STYLE='<style>@font-face{font-family:"Heh";src:url("https://fonts.gstatic.com/l/font?kit=Iurf6YBj_oCad4k1l4qkLrZ7jmjP&skey=ac892a66ca3d9b4d&v=v12");unicode-range:U+0647}.split .l:not(.s){font-family:"Heh","IBM Plex Sans Arabic","Noto Sans Arabic",sans-serif}</style>'
+def head(title,pre,cls="",desc="ف الكلامِ كلام، بودكاست تقديم ملك فرج.",ogimg="",ogtype="website",ogurl="",heh=False):
+    OGI=ogimg or BASE+"logo.jpg"
+    OGU=ogurl or BASE
+    HEH=HEH_STYLE if heh else ""
     return f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<meta property="og:title" content="{e(title)}"><meta property="og:image" content="{pre}logo.jpg"><link rel="icon" href="{pre}logo.jpg">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="{ogtype}"><meta property="og:site_name" content="ف الكلامِ كلام"><meta property="og:url" content="{OGU}"><meta property="og:image" content="{OGI}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}style.css?v={V}"><script>document.documentElement.className="js";try{{var q=location.search.match(/lang=(ar|en)/);if(q)localStorage.setItem("lang",q[1]);var L=localStorage.getItem("lang")||((navigator.language||"ar").slice(0,2)=="ar"?"ar":"en");document.documentElement.setAttribute("data-lang",L)}}catch(e){{}}</script></head><body class="{cls}">
+<link rel="stylesheet" href="{pre}style.css?v={V}"><script>document.documentElement.className="js";try{{var q=location.search.match(/lang=(ar|en)/);if(q)localStorage.setItem("lang",q[1]);var L=localStorage.getItem("lang")||((navigator.language||"ar").slice(0,2)=="ar"?"ar":"en");document.documentElement.setAttribute("data-lang",L)}}catch(e){{}}</script>{HEH}</head><body class="{cls}">
 <header class="top"><a class="lg" href="{pre}index.html" aria-label="ف الكلامِ كلام"><img src="{pre}logo-t.png" alt="ف الكلامِ كلام"></a>
 <nav><a href="{pre}episodes.html">الحلقات</a><a href="{pre}space.html">{SPACE_NAME}</a><a href="{pre}about.html">عنّا</a><a href="{pre}contact.html">تواصل</a><a class="sr" href="{pre}episodes.html#q" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a><button class="lsw" type="button" aria-label="Language"><b data-l="ar">AR</b><i>|</i><b data-l="en">EN</b></button></nav></header>
 <main>'''
@@ -47,6 +52,14 @@ def foot(pre):
 def words(s):
     return "".join(f'<span class="w" style="--i:{i}">{e(w)}</span> ' for i,w in enumerate(s.split()))
 def sdata(ep): return e(" ".join([ep["title"],ep["hook"],TOPICS[ep["topic"]],ep["word"]]+ep["desc"]))
+def cover_url(ep):
+    n=ep["n"]
+    if os.path.exists(f"thumbs/{n}.jpg"): return BASE+f"thumbs/{n}.jpg"
+    if ep.get("vid") and ep.get("thumb")=="yt": return f"https://i.ytimg.com/vi/{ep['vid']}/maxresdefault.jpg"
+    return ""
+def yt_ep(ep):
+    v=ep.get("vid")
+    return f"https://www.youtube.com/watch?v={v}" if v else YT
 def ephead(ep):
     n=ep["n"]
     if os.path.exists(f"thumbs/{n}.jpg"):
@@ -68,6 +81,10 @@ def quote_list(items,pre,limit=None):
     for k,t,n in (items[:limit] if limit else items):
         out+=f'<li class="tq"><small>{k}</small><p>{e(t)}</p><a href="{pre}ep/{n}.html">من حلقة {e(BY[n]["title"])} ←</a></li>'
     return f'<ul class="tqs">{out}</ul>'
+def lisline(ep):
+    if ep.get("vid"):
+        return f'<span>الحلقة كفيديو على يوتيوب:</span> <a href="{yt_ep(ep)}" target="_blank" rel="noopener" aria-label="شوف {e(ep["title"])} على يوتيوب">شوفها ←</a>'
+    return f'<span>تسمعها كمان على:</span> <a href="{YT}" target="_blank" rel="noopener">يوتيوب</a>'
 def pq_h2():
     Qs=D.get("questions",{})
     vis=[q["text"] for q in Qs.get("items",[]) if not q.get("hidden")]
@@ -89,9 +106,9 @@ os.makedirs("ep",exist_ok=True)
 # ---------- HOME
 nw=NEWEST
 topics_html="".join(f'<a class="tp" href="episodes.html#topics"><span>{e(t)}</span><b>{ar(len([x for x in EPS if x["topic"]==i]))} حلقات</b></a>' for i,t in enumerate(TOPICS))
-idx=head("ف الكلامِ كلام","",cls="home")+f'''
+idx=head("ف الكلامِ كلام","",cls="home",heh=True)+f'''
 <section class="hero">{hero_pills()}<img class="mark" src="logo-t.png" alt="">
-<h1 class="split"><span class="l">{words("مش كل حاجة بنفكر فيها…")}</span><span class="l o">{words("بنقولها.")}</span><span class="l s">{words("بس هنا، هنقول شوية منها.")}</span></h1>
+<h1 class="split"><span class="l">{words("مش كل حاجة بنفكر فيها…")}</span><span class="l o">{words("بنقولها.")}</span><span class="l s">{words("مساحة بتكمّلك.")}</span></h1>
 <div class="cta">{pb(nw,"","btn pri bp","اسمع آخر حلقة","اسمع آخر حلقة")}<a class="btn" href="episodes.html">ادخل واتفرج براحتك</a></div><div class="scroll" aria-hidden="true"></div></section>
 
 <section class="feat rv"><div class="wrap fg">
@@ -137,13 +154,13 @@ for ep in EPS:
     nav=""
     if prev: nav+=f'<a href="{prev["slug"]}.html"><small>الحلقة اللي قبلها</small>{e(prev["title"])}</a>'
     if nxt: nav+=f'<a class="nx" href="{nxt["slug"]}.html"><small>الحلقة اللي بعدها</small>{e(nxt["title"])}</a>'
-    page=head(f'{ep["title"]} | ف الكلامِ كلام',pre,cls="ep "+ep["theme"],desc=ep["hook"])+f'''
+    page=head(f'{ep["title"]} | ف الكلامِ كلام',pre,cls="ep "+ep["theme"],desc=ep["hook"],ogimg=cover_url(ep),ogtype="article",ogurl=BASE+f"ep/{n}.html")+f'''
 <section class="eh"><div class="bgw" aria-hidden="true">{e(ep["word"])}</div>
 <div class="wrap"><a class="back" href="../episodes.html">← الحلقات</a>
 <small class="lab">{e(TOPICS[ep["topic"]])} · الحلقة {ar(n)}</small>
 {ephead(ep)}<h1>{e(ep["title"])}</h1><div class="em">{dfmt(n)} · {ar(ep["len"])} · <span>#{e(ep["word"])}</span> <span>#{e(TOPICS[ep["topic"]].replace(" ","_"))}</span></div></div></section>
 <section class="wrap body"><div class="d">{desc}</div>
-<div class="pl">{player(ep,pre)}<div class="lis"><span>تسمعها كمان على:</span><a href="{YT}" target="_blank" rel="noopener">يوتيوب</a></div></div></section>
+<div class="pl">{player(ep,pre)}<div class="lis">{lisline(ep)}</div></div></section>
 <section class="qt"><div class="wrap"><blockquote>{e(ep["quote"])}</blockquote></div></section>
 {tr}
 <section class="wrap rel"><h2 class="h2">حلقات قريبة</h2><div class="rows">{"".join(row(x,pre) for x in rel)}</div></section>
@@ -191,3 +208,4 @@ print("ok")
 # remove pages of episodes that are hidden or gone
 for f in os.listdir("ep"):
     if f.endswith(".html") and f[:-5] not in {z["slug"] for z in EPS}: os.remove("ep/"+f)
+
